@@ -22,5 +22,645 @@
     "marriage": { "date": "1974-05-11", "place": "Stockholm, Sweden", "type": "gift" },
     "sources": [],
     "notes": ""
+  },
+  {
+    "id": "F0004",
+    "partners": ["P0009", "P0010"],
+    "children": ["P0001"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0005",
+    "partners": [null, "P0011"],
+    "children": ["P0009"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0006",
+    "partners": ["P0012", "P0013"],
+    "children": ["P0011"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0007",
+    "partners": ["P0014", null],
+    "children": ["P0012"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0008",
+    "partners": ["P0015", "P0016"],
+    "children": ["P0014"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0009",
+    "partners": ["P0017", "P0018"],
+    "children": ["P0015"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0010",
+    "partners": ["P0019", "P0020"],
+    "children": ["P0018"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0011",
+    "partners": ["P0021", "P0022"],
+    "children": ["P0010"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0012",
+    "partners": ["P0023", "P0024"],
+    "children": ["P0021"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0013",
+    "partners": ["P0025", "P0026"],
+    "children": ["P0023"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0014",
+    "partners": ["P0027", null],
+    "children": ["P0025"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0015",
+    "partners": ["P0028", "P0029"],
+    "children": ["P0027"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0016",
+    "partners": [null, "P0030"],
+    "children": ["P0028"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0017",
+    "partners": ["P0031", null],
+    "children": ["P0029"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0018",
+    "partners": ["P0032", null],
+    "children": ["P0024"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0019",
+    "partners": ["P0033", null],
+    "children": ["P0032"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0020",
+    "partners": ["P0034", "P0035"],
+    "children": ["P0033"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0021",
+    "partners": ["P0036", null],
+    "children": ["P0034"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0022",
+    "partners": ["P0037", "P0038"],
+    "children": ["P0022"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0023",
+    "partners": ["P0039", "P0040"],
+    "children": ["P0037", "P0062"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0024",
+    "partners": ["P0041", "P0042"],
+    "children": ["P0039"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0025",
+    "partners": [null, "P0043"],
+    "children": ["P0041"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0026",
+    "partners": ["P0044", "P0045"],
+    "children": ["P0040"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0027",
+    "partners": ["P0046", "P0047"],
+    "children": ["P0044"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0028",
+    "partners": [null, "P0048"],
+    "children": ["P0047"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0029",
+    "partners": ["P0049", "P0050"],
+    "children": ["P0045"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0030",
+    "partners": [null, "P0051"],
+    "children": ["P0050"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0031",
+    "partners": ["P0052", null],
+    "children": ["P0038"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0032",
+    "partners": ["P0053", null],
+    "children": ["P0052"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0033",
+    "partners": ["P0054", null],
+    "children": ["P0053"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0034",
+    "partners": ["P0055", null],
+    "children": ["P0054"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0035",
+    "partners": ["P0056", null],
+    "children": ["P0055"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0036",
+    "partners": ["P0057", "P0058"],
+    "children": ["P0004"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0037",
+    "partners": [null, "P0059"],
+    "children": ["P0057"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0038",
+    "partners": ["P0060", "P0061"],
+    "children": ["P0059"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0039",
+    "partners": ["P0062", "P0063"],
+    "children": ["P0060"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0040",
+    "partners": ["P0064", "P0065"],
+    "children": ["P0063"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0041",
+    "partners": [null, "P0066"],
+    "children": ["P0064"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0042",
+    "partners": [null, "P0067"],
+    "children": ["P0066"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0043",
+    "partners": ["P0068", "P0069"],
+    "children": ["P0061"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0044",
+    "partners": [null, "P0070"],
+    "children": ["P0068"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0045",
+    "partners": ["P0071", "P0072"],
+    "children": ["P0070"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0046",
+    "partners": ["P0073", null],
+    "children": ["P0071"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0047",
+    "partners": [null, "P0074"],
+    "children": ["P0072"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0048",
+    "partners": [null, "P0075"],
+    "children": ["P0069"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0049",
+    "partners": ["P0076", "P0077"],
+    "children": ["P0075"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0050",
+    "partners": ["P0078", "P0079"],
+    "children": ["P0077"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0051",
+    "partners": ["P0080", null],
+    "children": ["P0079"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0052",
+    "partners": ["P0081", "P0082"],
+    "children": ["P0058"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0053",
+    "partners": ["P0083", "P0084"],
+    "children": ["P0081"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0054",
+    "partners": ["P0085", "P0086"],
+    "children": ["P0083"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0055",
+    "partners": ["P0087", null],
+    "children": ["P0085"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0056",
+    "partners": ["P0088", null],
+    "children": ["P0087"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0057",
+    "partners": ["P0089", "P0090"],
+    "children": ["P0086"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0058",
+    "partners": ["P0091", "P0092"],
+    "children": ["P0089"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0059",
+    "partners": ["P0093", "P0094"],
+    "children": ["P0092"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0060",
+    "partners": ["P0095", null],
+    "children": ["P0094"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0061",
+    "partners": [null, "P0096"],
+    "children": ["P0090"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0062",
+    "partners": [null, "P0097"],
+    "children": ["P0096"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0063",
+    "partners": ["P0098", "P0099"],
+    "children": ["P0084"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0064",
+    "partners": ["P0100", "P0101"],
+    "children": ["P0098"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0065",
+    "partners": [null, "P0102"],
+    "children": ["P0100"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0066",
+    "partners": [null, "P0103"],
+    "children": ["P0102"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0067",
+    "partners": [null, "P0104"],
+    "children": ["P0101"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0068",
+    "partners": ["P0105", null],
+    "children": ["P0104"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0069",
+    "partners": ["P0106", "P0107"],
+    "children": ["P0099"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0070",
+    "partners": ["P0108", "P0109"],
+    "children": ["P0106"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0071",
+    "partners": ["P0110", "P0111"],
+    "children": ["P0108"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0072",
+    "partners": ["P0112", null],
+    "children": ["P0111"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0073",
+    "partners": ["P0113", "P0114"],
+    "children": ["P0107"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0074",
+    "partners": [null, "P0115"],
+    "children": ["P0114"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0075",
+    "partners": ["P0116", "P0117"],
+    "children": ["P0082"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0076",
+    "partners": ["P0118", null],
+    "children": ["P0116"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0077",
+    "partners": ["P0119", null],
+    "children": ["P0118"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0078",
+    "partners": ["P0120", "P0121"],
+    "children": ["P0117"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0079",
+    "partners": [null, "P0122"],
+    "children": ["P0120"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0080",
+    "partners": [null, "P0123"],
+    "children": ["P0122"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0081",
+    "partners": ["P0124", null],
+    "children": ["P0123"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0082",
+    "partners": ["P0125", null],
+    "children": ["P0124"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
+  },
+  {
+    "id": "F0083",
+    "partners": [null, "P0126"],
+    "children": ["P0121"],
+    "marriage": null,
+    "sources": [],
+    "notes": ""
   }
 ]

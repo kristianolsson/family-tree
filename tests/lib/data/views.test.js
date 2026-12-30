@@ -19,6 +19,13 @@ describe('person labels', () => {
       'Anna Maria Lindqvist', 'Anna Lindqvist', 'Anna Lind…', 'Anna', ''
     ]);
   });
+  it('shortens to the given name a recorded variant uses', () => {
+    const p = named('Anna Maria Lindqvist');
+    p.names.push({ value: 'Maria Lindqvist', type: 'variant' }, { value: 'Maria Berg', type: 'married' });
+    expect(fitName(p, 30)).toBe('Anna Maria Lindqvist');
+    expect(fitName(p, 16)).toBe('Maria Lindqvist');
+    expect(fitName(p, 6)).toBe('Maria');
+  });
   it('formats whichever years are known', () => {
     expect(lifeYears({ birth: { year: '1800' }, death: { date: '1850-01-01' } })).toBe('1800–1850');
     expect(lifeYears({ birth: { year: '1800' }, death: null })).toBe('b. 1800');

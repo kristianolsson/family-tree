@@ -4,6 +4,9 @@ export const AREA_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac
 export const OTHER_COLOR = '#a89c88';
 export const UNKNOWN_COLOR = '#d5cab6';
 export const SIDE_COLORS = ['#257de0', '#ec4647'];
+// The four grandparent lines; every pair of these is told apart, not just neighbours.
+export const LINE_COLORS = ['#257de0', '#00b894', '#ec4647', '#f2a600'];
+export const SEVERAL_COLOR = '#6b6152';
 
 const DARK_TEXT = '#1c1810';
 const LIGHT_TEXT = '#ffffff';

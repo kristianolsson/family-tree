@@ -34,8 +34,8 @@ different people who happen to share a name.
 `src/lib/config.js` holds only `DEFAULT_PERSON_ID` — the one setting
 that's genuinely yours, never the template's. `src/lib/config-template.js`
 holds every other configurable constant (`DEFAULT_PROGENY_DEPTH`,
-`DEFAULT_ANCESTRY_DEPTH`, `DEFAULT_COLLAPSE_REPEATS`, `DEPTH_OPTIONS`, and
-any future ones) and is
+`DEFAULT_ANCESTRY_DEPTH`, `DEFAULT_COLLAPSE_REPEATS`, `DEPTH_OPTIONS`,
+`DEFAULT_CHART_DEPTH`, `CHART_DEPTH_OPTIONS`, and any future ones) and is
 template-owned: `npm run sync` always takes the template's version of it,
 the same as `README.md`/`CLAUDE.md`/etc. Earlier, all of these constants
 lived in one `config.js`, and syncing had to fall back to keeping your
@@ -46,7 +46,9 @@ template can freely add or change its own constants, while your
 template-wide constants belong in `config-template.js`; anything
 genuinely per-installation belongs in `config.js`. `config.js` may also
 optionally export `DEFAULT_PROGENY_DEPTH` / `DEFAULT_ANCESTRY_DEPTH` /
-`DEFAULT_COLLAPSE_REPEATS` to override the template's defaults, and `GEOCODE_COUNTRY_CODES` (read only
+`DEFAULT_COLLAPSE_REPEATS` / `DEFAULT_CHART_DEPTH` to override the
+template's defaults, `BIRTH_AREAS` to name the areas the fan colors by (see
+"Fan and Time views"), and `GEOCODE_COUNTRY_CODES` (read only
 by `scripts/geocode-places.mjs`, never by the app) to search those
 countries before worldwide when geocoding.
 
@@ -163,6 +165,59 @@ template's fictional sample — empty it (see `docs/schema.md`). The
 missing from `places.json`. The Leaflet rendering is covered by tests and
 the build, not by automated visual checks.
 
+## Fan and Time views
+
+Two ancestor charts sit beside the tree, picked with `ViewSwitch.svelte` in
+the toolbar. The view is the `view` query parameter (`src/lib/data/views.js`;
+absent = tree), read from `page.url` on the person page, and
+`selectPerson()` carries it along so search, the map and re-centering stay
+in the same view. Both charts are our own SVG: no library, and they talk
+only to the model, like everything else outside `TreeView`.
+
+A click in a chart *selects* instead of navigating: the person page keeps
+`selection` (`{ centerId, id }`), shows that person in `PersonPanel`, and
+passes `onCenter`, which adds the "Center here" button. Storing the
+`centerId` it was made under means a selection lapses by itself as soon as
+someone else is centered. Both charts share one depth, 3-10 generations
+(`CHART_DEPTH_OPTIONS`); beyond that slices are too thin to use.
+
+- `src/lib/data/ancestry.js` — `parentsOf()` sorts parents into a father and
+  a mother slot; `buildAncestry()` returns every pedigree place down to the
+  depth (`slots`), each person once (`people`), and the totals behind
+  "Showing X of Y generations". `heightOf(id)` is the longest recorded line
+  above someone, which is what every "+N" shows. All of it is loop-safe.
+- `src/lib/data/fanLayout.js` — `buildFan()`: slices, `gaps` (missing parents
+  of known people) and `tabs`. Tabs are grouped by generation-5 branch, so
+  there are never more than 32, and lead to that branch's generation-5
+  person. A line that ends gets no tab, so "unknown" (dashed) and "not
+  shown" (+N) can't be confused.
+- `src/lib/data/birthArea.js` — turns a birth place into an area. By default
+  the last part before the country. `BIRTH_AREAS` in `config.js` lists areas
+  instead, for places written in mixed styles:
+
+      export const BIRTH_AREAS = ['Parish A', { name: 'Parish B', match: ['Parish B', 'Old name'] }];
+
+  The one mentioned last in the place wins. The eight most common areas in
+  the whole dataset get a color, so colors don't change with the centered
+  person.
+- `src/lib/data/timeLayout.js` — `buildTimeline()`: one node per person, `y`
+  from the birth year (estimated from children and parents if missing), `x`
+  by packing the father's and mother's branches as close as each 12-unit row
+  allows. A person reached by several lines is placed by the nearest one;
+  the others get a dashed line. `placeLabels()` decides which names and
+  badges fit at a zoom level.
+- `src/lib/data/chartColors.js` — the palettes, checked for color-vision
+  deficiency. Eight area colors can't all be told apart by everyone, so the
+  tooltip names the place and hovering a legend entry dims the rest.
+- `src/lib/data/personLabel.js` — years and shortened names; a recorded
+  shorter variant of the same name wins, since it shows which given name
+  was used.
+- `ChartCanvas.svelte` — pan, wheel and pinch zoom, and fit. It captures the
+  pointer only once a drag starts, and swallows the click that ends a drag.
+  It re-fits on resize until the user has moved the chart.
+- `ChartHeader`, `ChartLegend`, `ChartTooltip` — shared by both charts.
+  `TimeView` stretches the time axis to use the height available.
+
 ## Insights report
 
 `scripts/analyze_dataset.py` (stdlib only, like `validate_dataset.py`)
@@ -201,7 +256,7 @@ immediate link), so a stale bookmark or a since-changed dataset always
 lands somewhere searchable rather than a dead end.
 
 Clicking a tree node or a search result calls SvelteKit's
-`goto('/person/<id>')` — client-side navigation, so the URL updates
+`goto('/person/<id>')` (plus the current `?view=`) — client-side navigation, so the URL updates
 (back/forward and shareable per-person links work) without unmounting
 `TreeView`/`PersonPanel`; they just re-render for the new id.
 

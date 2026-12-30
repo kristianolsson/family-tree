@@ -4,7 +4,8 @@
   // A pannable, zoomable SVG. `bounds` ({ x, y, width, height }) is what "fit"
   // shows; a new `fitKey` re-fits. `children` draws in chart coordinates,
   // `overlay` in screen pixels; both get the current { x, y, k, width, height }.
-  let { bounds, fitKey, label, children, overlay } = $props();
+  // `insets` ({ left, right } in pixels) keeps room at the sides when fitting.
+  let { bounds, fitKey, label, insets = { left: 0, right: 0 }, children, overlay } = $props();
 
   const DRAG_THRESHOLD_PX = 4;
   const MAX_SCALE = 8;
@@ -23,10 +24,11 @@
   function fitView() {
     if (!width || !height || !bounds.width || !bounds.height) return { x: 0, y: 0, k: 1 };
     const room = width < NARROW_PX ? Math.max(height - BUTTON_ROW_PX, 1) : height;
-    const k = Math.min(width / bounds.width, room / bounds.height, 1.6);
+    const across = Math.max(width - insets.left - insets.right, 1);
+    const k = Math.min(across / bounds.width, room / bounds.height, 1.6);
     return {
       k,
-      x: width / 2 - k * (bounds.x + bounds.width / 2),
+      x: insets.left + across / 2 - k * (bounds.x + bounds.width / 2),
       y: room / 2 - k * (bounds.y + bounds.height / 2)
     };
   }
@@ -44,6 +46,7 @@
   $effect(() => {
     width;
     height;
+    bounds;
     if (!moved) untrack(fit);
   });
 

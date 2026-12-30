@@ -1,13 +1,14 @@
 <script>
-  // `wedge` centers it in two columns, in the open space under a fan.
+  // `placement`: 'wedge' floats it in the open space under a fan, 'bar' puts it
+  // in a row above the chart.
   // Hovering or focusing an entry highlights it; clicking keeps it highlighted.
-  let { title, items, notes = [], pinned = null, wedge = false, onHighlight, onPin } = $props();
+  let { title, items, notes = [], pinned = null, placement = 'wedge', onHighlight, onPin } = $props();
 
   // Starts closed on narrow screens, where it would cover the chart.
   const startOpen = typeof window === 'undefined' || !window.matchMedia?.('(max-width: 720px)').matches;
 </script>
 
-<details class="chart-legend" class:wedge open={startOpen}>
+<details class={`chart-legend ${placement}`} open={startOpen}>
   <summary>{title}</summary>
   <ul>
     {#each items as item (item.key)}
@@ -35,21 +36,36 @@
 
 <style>
   .chart-legend {
+    font-size: 0.8rem;
+  }
+  .chart-legend.bar {
+    padding: 0 1rem 0.5rem;
+  }
+  .bar ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+  }
+  .bar button {
+    width: auto;
+  }
+  .bar p {
+    display: inline-flex;
+    margin-right: 0.6rem;
+  }
+  .chart-legend.wedge {
     position: absolute;
     left: 0.75rem;
     bottom: 0.75rem;
-    max-width: 230px;
     max-height: calc(100% - 1.5rem);
     overflow-y: auto;
     padding: 0.5rem 0.65rem;
     border: 1px solid var(--rule);
     border-radius: 6px;
     background: var(--surface);
-    font-size: 0.8rem;
   }
   .chart-legend.wedge[open] {
     left: 50%;
-    max-width: none;
     width: 340px;
     transform: translateX(-50%);
   }

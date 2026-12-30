@@ -278,7 +278,6 @@
         title={colorBy === 'side' ? 'Side of the family' : 'Birthplace'}
         items={legend}
         {notes}
-        wedge
         {pinned}
         onHighlight={(key) => (highlighted = key)}
         onPin={(key) => (pinned = key)}

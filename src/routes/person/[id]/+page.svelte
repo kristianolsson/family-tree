@@ -4,6 +4,7 @@
   import { page } from '$app/state';
   import TreeView from '$lib/components/TreeView.svelte';
   import FanView from '$lib/components/FanView.svelte';
+  import TimeView from '$lib/components/TimeView.svelte';
   import ViewSwitch from '$lib/components/ViewSwitch.svelte';
   import PersonPanel from '$lib/components/PersonPanel.svelte';
   import SearchBox from '$lib/components/SearchBox.svelte';
@@ -150,6 +151,15 @@
         depth={chartDepth}
         {selectedId}
         areas={userConfig.BIRTH_AREAS}
+        onSelectPerson={showDetails}
+        onCenterPerson={selectPerson}
+      />
+    {:else if view === 'time'}
+      <TimeView
+        model={data.model}
+        centerId={data.personId}
+        depth={chartDepth}
+        {selectedId}
         onSelectPerson={showDetails}
         onCenterPerson={selectPerson}
       />

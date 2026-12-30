@@ -1,6 +1,13 @@
 {
+  "Falun, Sweden": { "lat": 60.61, "lng": 15.63, "status": "manual" },
+  "Kalmar, Sweden": { "lat": 56.66, "lng": 16.36, "status": "manual" },
+  "Karlstad, Sweden": { "lat": 59.38, "lng": 13.5, "status": "manual" },
+  "Norrköping, Sweden": { "lat": 58.59, "lng": 16.19, "status": "manual" },
   "Stockholm, Sweden": { "lat": 59.33, "lng": 18.07, "status": "manual" },
   "Uppsala, Sweden": { "lat": 59.86, "lng": 17.64, "status": "manual" },
+  "Visby, Sweden": { "lat": 57.64, "lng": 18.3, "status": "manual" },
   "Väster, Sweden": { "lat": 59.61, "lng": 16.55, "status": "manual" },
-  "Åby, Sweden": { "lat": 58.67, "lng": 16.19, "status": "manual" }
+  "Västerås, Sweden": { "lat": 59.61, "lng": 16.54, "status": "manual" },
+  "Åby, Sweden": { "lat": 58.67, "lng": 16.19, "status": "manual" },
+  "Örebro, Sweden": { "lat": 59.27, "lng": 15.21, "status": "manual" }
 }

@@ -8,7 +8,7 @@ static files.
 This repo is a **GitHub template** — click "Use this template" (or clone
 it) to start your own family tree site with your own data.
 
-**Live demo:** a small fictional sample family, not real data — see this
+**Live demo:** a fictional sample family, not real data — see this
 repo's GitHub Pages deployment (Settings → Pages).
 
 ## Features
@@ -16,6 +16,17 @@ repo's GitHub Pages deployment (Settings → Pages).
 - **Interactive tree** centered on any person: pan/zoom, click a card to
   re-center. Each person has their own URL (`/person/<id>`), so links and
   back/forward work.
+- **Fan view** — the selected person in the middle and one ring per
+  generation, colored by birthplace area or side of the family. Dashed
+  slices are parents nobody has found yet; a "+N" tab on the rim means that
+  branch goes on for up to N more generations, and clicking it moves there.
+  An ancestor who fills several places (cousins marrying) gets a gold edge.
+- **Time view** — every ancestor once, placed by birth year and colored by
+  grandparent line. Click someone to light up each line from them down to
+  the centered person.
+- Fan and Time show 3–10 generations ("Up"), and a click there opens the
+  person's details with a "Center here" button. The view is part of the
+  link (`?view=fan`, `?view=time`).
 - **Search** across every name variant a person has, with birth years to
   tell same-named people apart.
 - **Levels control** — "Up" (ancestors) and "Down" (descendants) dropdowns
