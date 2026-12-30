@@ -89,7 +89,9 @@ A "Map" button (globe icon, first item in the toolbar's right-hand group,
 left of the Up/Down pickers) on the person page opens `MapOverlay.svelte`,
 a full-viewport heatmap of the selected person's ancestors' birthplaces.
 It uses the whole ancestry regardless of the levels limit and counts
-ancestors only — not the selected person. The header shows "N of M
+ancestors only — not the selected person. The title names that person (the
+centered one, which in the charts can differ from the one whose details are
+open). The header shows "N of M
 ancestors placed" so people with no recorded or unresolved birth place are
 visible as a gap; with no known ancestors, or none with coordinates, it
 shows a short message instead of the map.

@@ -1,5 +1,6 @@
 <script>
   import MapView from './MapView.svelte';
+  import { fitName } from '$lib/data/personLabel.js';
   import { collectAncestors, buildHeatData } from '$lib/data/ancestorMap.js';
 
   let { model, personId, places, onClose, onSelectPerson } = $props();
@@ -8,6 +9,7 @@
   let scope = $state('ancestors');
   let ids = $derived(scope === 'everyone' ? [...model.peopleById.keys()] : collectAncestors(model, personId));
   let heat = $derived(buildHeatData(model, ids, places));
+  let whose = $derived(scope === 'everyone' ? 'people' : `ancestors of ${fitName(model.peopleById.get(personId), Infinity)}`);
   let noun = $derived(scope === 'everyone' ? 'people' : 'ancestors');
 </script>
 
@@ -15,7 +17,7 @@
 
 <div class="map-overlay" role="dialog" aria-modal="true" aria-label="Birthplace map">
   <header class="map-header">
-    <h2>Where {noun} were born</h2>
+    <h2>Where {whose} were born</h2>
     <div class="map-scope" role="group" aria-label="Who to show">
       <button type="button" aria-pressed={scope === 'ancestors'} onclick={() => (scope = 'ancestors')}>
         Ancestors

@@ -25,6 +25,12 @@ describe('MapOverlay', () => {
     render(MapOverlay, { props: { model, personId: 'C', places, onClose: vi.fn() } });
     expect(screen.getByText(/2 of 2 ancestors placed/)).toBeInTheDocument();
   });
+  it('names the person whose ancestors are shown', async () => {
+    render(MapOverlay, { props: { model, personId: 'C', places, onClose: vi.fn() } });
+    expect(screen.getByRole('heading', { name: 'Where ancestors of C were born' })).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole('button', { name: 'Everyone' }));
+    expect(screen.getByRole('heading', { name: 'Where people were born' })).toBeInTheDocument();
+  });
   it('closes via the button and Escape', async () => {
     const onClose = vi.fn();
     render(MapOverlay, { props: { model, personId: 'C', places, onClose } });
