@@ -21,6 +21,10 @@ describe('birthArea', () => {
     expect(birthArea('alphas socken', ['Alpha'])).toBe('Alpha');
     expect(birthArea('Kalpha, Åalpha', ['Alpha'])).toBe('Other');
   });
+  it('matches accented letters however they are encoded', () => {
+    expect(birthArea('Farm, Sjo\u0308, Sweden', ['Sj\u00f6'])).toBe('Sj\u00f6');
+    expect(birthArea('Sjo\u0308, Sweden')).toBe('Sj\u00f6');
+  });
   it('files a place outside the named areas under Other', () => {
     expect(birthArea('Nowhere, Sweden', ['Alpha'])).toBe('Other');
   });

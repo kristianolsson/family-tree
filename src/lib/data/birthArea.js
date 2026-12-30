@@ -4,7 +4,7 @@ const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function lastIndexOfWord(text, word) {
   // Only the start must be a word boundary, so "Alpha" also finds "Alphas".
-  const matches = [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(word)}`, 'giu'))];
+  const matches = [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(word.normalize('NFC'))}`, 'giu'))];
   return matches.length ? matches.at(-1).index : -1;
 }
 
@@ -13,7 +13,8 @@ function lastIndexOfWord(text, word) {
 // { name, match: [spellings] }. The one mentioned last wins, since places are
 // written smallest first. Without it, the last part before the country.
 export function birthArea(place, areas) {
-  const text = place?.trim();
+  // Same-looking accented letters can be stored in two ways; compare one form.
+  const text = place?.normalize('NFC').trim();
   if (!text) return null;
   if (areas?.length) {
     let best = { at: -1, name: OTHER_AREA };
