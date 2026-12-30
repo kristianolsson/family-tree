@@ -105,8 +105,8 @@
       </a>
       <SearchBox index={searchIndex} onSelect={selectPerson} />
     </div>
+    <ViewSwitch {view} hrefFor={(v) => personHref(data.personId, v)} />
     <div class="depth-pickers">
-      <ViewSwitch {view} hrefFor={(v) => personHref(data.personId, v)} />
       {#if view === 'tree'}
         <DepthPicker
           label="Up"
@@ -240,6 +240,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.5rem 1rem;
   }
   .repeats-toggle {
@@ -254,11 +255,12 @@
     accent-color: var(--accent);
     cursor: pointer;
   }
+  /* Equal side columns keep the view switch in the middle, so it stays put
+     while the options on its right change with the view. */
   .toolbar {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
     gap: 0.75rem 1rem;
     padding: 0.75rem 1rem;
     background: var(--surface);
@@ -346,7 +348,21 @@
      so it doesn't crowd out the tree. Collapsed, only the header bar with
      the selected person's name shows; expanded, the full panel appears
      above it, both anchored to the same spot at the bottom. */
+  @media (max-width: 1050px) {
+    /* No room for equal columns: everything lines up from the left instead,
+       which also keeps the switch in one place. */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .depth-pickers {
+      justify-content: flex-start;
+    }
+  }
   @media (max-width: 720px) {
+    .toolbar-left {
+      width: 100%;
+    }
     .main {
       flex-direction: column;
     }

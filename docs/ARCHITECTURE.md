@@ -252,8 +252,12 @@ Pages and GitHub Pages both serve a host's `404.html` for any unmatched
 path, letting SvelteKit's client router take over from there (a plain
 `index.html` fallback isn't served automatically by either host). For
 hosts with no fallback (nginx, FTP), `scripts/post-build.mjs` (chained after
-`vite build`) copies `404.html` to `index.html` and to
-`person/<id>/index.html` for every person in `people.json`.
+`vite build`) copies `404.html` to `index.html` and writes a
+`person/<id>/index.html` for every person in `people.json`. That page isn't
+a copy: the shell names hashed files and so changes with every build, which
+would mean uploading thousands of files over FTP each time. It fetches the
+current `index.html` and replaces itself with it, leaving the URL alone, so
+it is the same in every build.
 `src/routes/+layout.js` sets `ssr = false` for the same reason — the whole
 app is a client-side SPA once the shell HTML loads.
 

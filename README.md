@@ -171,8 +171,12 @@ The `build/` output is plain static files — any static host works:
   output directory `build`.
 - **nginx / Apache / plain FTP** — build locally and upload
   the contents of `build/`. The build writes `index.html` and a
-  `person/<id>/index.html` shell for every person, so `/person/<id>` links
-  and refreshes work with no rewrite rules (rebuild after adding people).
+  `person/<id>/index.html` for every person, so `/person/<id>` links and
+  refreshes work with no rewrite rules. The person pages are the same in
+  every build (they load the current `index.html`), so upload them once and
+  after that only the ones for new people. For an app update, upload `_app/`
+  first, then the files in the top folder; for new data, the changed files
+  in `data/`.
   If the site lives in a subfolder (e.g. `example.com/tree/`), set
   `BASE_PATH=/tree` in a local `.env` file (git-ignored, so other hosts
   still build at the root) or on the command line before
