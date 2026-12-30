@@ -1,24 +1,38 @@
 <script>
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
+  import { page } from '$app/state';
   import TreeView from '$lib/components/TreeView.svelte';
+  import FanView from '$lib/components/FanView.svelte';
+  import ViewSwitch from '$lib/components/ViewSwitch.svelte';
   import PersonPanel from '$lib/components/PersonPanel.svelte';
   import SearchBox from '$lib/components/SearchBox.svelte';
   import DepthPicker from '$lib/components/DepthPicker.svelte';
   import { buildSearchIndex } from '$lib/data/search.js';
   import { primaryName } from '$lib/data/formatDate.js';
+  import { parseView, viewQuery } from '$lib/data/views.js';
   import * as userConfig from '$lib/config.js';
   import {
     DEFAULT_PROGENY_DEPTH,
     DEFAULT_ANCESTRY_DEPTH,
     DEFAULT_COLLAPSE_REPEATS,
-    DEPTH_OPTIONS
+    DEPTH_OPTIONS,
+    DEFAULT_CHART_DEPTH,
+    CHART_DEPTH_OPTIONS
   } from '$lib/config-template.js';
 
   let { data } = $props();
 
   let searchIndex = $derived(buildSearchIndex(data.model.peopleById));
-  let person = $derived(data.model.peopleById.get(data.personId));
+  let view = $derived(parseView(page.url.searchParams.get('view')));
+  // In the charts a click only selects; it lasts until someone else is centered.
+  let selection = $state(null);
+  let selectedId = $derived(
+    view !== 'tree' && selection?.centerId === data.personId ? selection.id : data.personId
+  );
+  let person = $derived(data.model.peopleById.get(selectedId));
+  let centered = $derived(data.model.peopleById.get(data.personId));
+  let chartDepth = $state(userConfig.DEFAULT_CHART_DEPTH ?? DEFAULT_CHART_DEPTH);
   let progenyDepth = $state(userConfig.DEFAULT_PROGENY_DEPTH ?? DEFAULT_PROGENY_DEPTH);
   let ancestryDepth = $state(userConfig.DEFAULT_ANCESTRY_DEPTH ?? DEFAULT_ANCESTRY_DEPTH);
   let collapseRepeats = $state(userConfig.DEFAULT_COLLAPSE_REPEATS ?? DEFAULT_COLLAPSE_REPEATS);
@@ -32,7 +46,16 @@
   }
 
   function selectPerson(id) {
-    goto(`${base}/person/${id}`);
+    goto(personHref(id, view));
+  }
+
+  function personHref(id, forView) {
+    return `${base}/person/${id}${viewQuery(forView)}`;
+  }
+
+  function showDetails(id) {
+    selection = { centerId: data.personId, id };
+    panelOpen = true;
   }
 
   function expandDepth(direction) {
@@ -48,7 +71,7 @@
 </script>
 
 <svelte:head>
-  <title>{person ? `${primaryName(person)} — Family Tree` : 'Family Tree'}</title>
+  <title>{centered ? `${primaryName(centered)} — Family Tree` : 'Family Tree'}</title>
 </svelte:head>
 
 <div class="layout">
@@ -74,6 +97,7 @@
       <SearchBox index={searchIndex} onSelect={selectPerson} />
     </div>
     <div class="depth-pickers">
+      <ViewSwitch {view} hrefFor={(v) => personHref(data.personId, v)} />
       <button type="button" class="map-btn" aria-label="Show ancestor map" onclick={openMap}>
         <svg
           viewBox="0 0 24 24"
@@ -91,39 +115,60 @@
         </svg>
         Map
       </button>
-      <DepthPicker
-        label="Up"
-        options={DEPTH_OPTIONS}
-        value={ancestryDepth}
-        onChange={(v) => (ancestryDepth = v)}
-      />
-      <DepthPicker
-        label="Down"
-        options={DEPTH_OPTIONS}
-        value={progenyDepth}
-        onChange={(v) => (progenyDepth = v)}
-      />
-      <label class="repeats-toggle" title="Draw a repeated ancestor's branch only once">
-        <input type="checkbox" bind:checked={collapseRepeats} />
-        Collapse repeats
-      </label>
+      {#if view === 'tree'}
+        <DepthPicker
+          label="Up"
+          options={DEPTH_OPTIONS}
+          value={ancestryDepth}
+          onChange={(v) => (ancestryDepth = v)}
+        />
+        <DepthPicker
+          label="Down"
+          options={DEPTH_OPTIONS}
+          value={progenyDepth}
+          onChange={(v) => (progenyDepth = v)}
+        />
+        <label class="repeats-toggle" title="Draw a repeated ancestor's branch only once">
+          <input type="checkbox" bind:checked={collapseRepeats} />
+          Collapse repeats
+        </label>
+      {:else}
+        <DepthPicker
+          label="Up"
+          options={CHART_DEPTH_OPTIONS}
+          value={chartDepth}
+          onChange={(v) => (chartDepth = v)}
+        />
+      {/if}
     </div>
   </div>
   <div class="main">
-    <TreeView
-      data={data.model}
-      centerId={data.personId}
-      {progenyDepth}
-      {ancestryDepth}
-      {collapseRepeats}
-      onSelectPerson={selectPerson}
-      onExpandDepth={expandDepth}
-    />
+    {#if view === 'fan'}
+      <FanView
+        model={data.model}
+        centerId={data.personId}
+        depth={chartDepth}
+        {selectedId}
+        areas={userConfig.BIRTH_AREAS}
+        onSelectPerson={showDetails}
+        onCenterPerson={selectPerson}
+      />
+    {:else}
+      <TreeView
+        data={data.model}
+        centerId={data.personId}
+        {progenyDepth}
+        {ancestryDepth}
+        {collapseRepeats}
+        onSelectPerson={selectPerson}
+        onExpandDepth={expandDepth}
+      />
+    {/if}
 
     <!-- Desktop: sidebar with a small floating corner toggle. -->
     {#if panelOpen}
       <div class="panel-wrap desktop-panel-wrap">
-        <PersonPanel {person} model={data.model} />
+        <PersonPanel {person} model={data.model} onCenter={selectedId !== data.personId ? () => selectPerson(selectedId) : null} />
       </div>
     {/if}
     <button
@@ -150,7 +195,7 @@
           >
             ▾
           </button>
-          <PersonPanel {person} model={data.model} />
+          <PersonPanel {person} model={data.model} onCenter={selectedId !== data.personId ? () => selectPerson(selectedId) : null} />
         </div>
       {:else}
         <button

@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import PersonPanel from '../../../src/lib/components/PersonPanel.svelte';
 import { buildFamilyTreeModel } from '../../../src/lib/data/adapter.js';
 import { people, families, sources } from '../../fixtures/sampleDataset.js';
@@ -15,6 +15,16 @@ describe('PersonPanel', () => {
     expect(screen.getByText('1851-04-02, Sorby, Vaster Y')).toBeInTheDocument();
     expect(screen.getByText('1928-07-15, Norrby, Vaster Y (age 77)')).toBeInTheDocument();
     expect(screen.getByText('Torpare hemmansagare (crofter/smallholder)')).toBeInTheDocument();
+  });
+
+  it('offers "Center here" only when given a handler', async () => {
+    const onCenter = vi.fn();
+    const props = { person: model.peopleById.get('P1'), model };
+    const { rerender } = render(PersonPanel, { props });
+    expect(screen.queryByRole('button', { name: 'Center here' })).not.toBeInTheDocument();
+    await rerender({ ...props, onCenter });
+    await fireEvent.click(screen.getByRole('button', { name: 'Center here' }));
+    expect(onCenter).toHaveBeenCalledOnce();
   });
 
   it('omits the death row entirely when death is unknown', () => {

@@ -2,7 +2,8 @@
   import { formatPartialDate, primaryName } from '$lib/data/formatDate.js';
   import SourceImageModal from './SourceImageModal.svelte';
 
-  let { person, model } = $props();
+  // `onCenter`, when given, adds a button that re-centers the view on this person.
+  let { person, model, onCenter = null } = $props();
 
   let openSourceId = $state(null);
   let openSource = $derived(openSourceId ? model.sourcesById.get(openSourceId) : null);
@@ -64,6 +65,9 @@
 
 <section class="person-panel" aria-label="Person details">
   <h2>{primaryName(person)}</h2>
+  {#if onCenter}
+    <button type="button" class="center-btn" onclick={onCenter}>Center here</button>
+  {/if}
   <dl>
     {#if otherNames.length}
       <dt>Also known as</dt>
@@ -117,6 +121,20 @@
   h2 {
     margin: 0 0 0.75rem;
     font-size: 1.15rem;
+  }
+  .center-btn {
+    margin: 0 0 0.75rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .center-btn:hover {
+    background: var(--surface);
   }
   dl {
     margin: 0 0 1rem;

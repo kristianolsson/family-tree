@@ -32,3 +32,12 @@ if (typeof Element !== 'undefined' && !Element.prototype.animate) {
     };
   };
 }
+
+// jsdom has no ResizeObserver, which Svelte's bind:clientWidth etc. rely on.
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
