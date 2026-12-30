@@ -1,0 +1,1 @@
+import{E as e,ot as t,w as n}from"../chunks/DFG_HlYm.js";import{o as r}from"../chunks/DQ-dEtQt.js";import"../chunks/xihTtKlq.js";import{t as i}from"../chunks/BJ8NmpvG.js";import{n as a}from"../chunks/JmOhRiIR.js";var o=t({load:()=>s});function s(){a(307,`${r}/person/${i}`)}var c=e(`<p>Redirecting…</p>`);function l(e){var t=c();n(e,t)}export{l as component,o as universal};
