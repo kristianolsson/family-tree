@@ -46,6 +46,37 @@ describe('buildFan', () => {
   });
 });
 
+describe("buildFan with depth 'all'", () => {
+  // Father's side: one long line. Mother's side: a big branch and a single person.
+  const deep = { ME: ['F', null, null, 'F1', 'M1'], M1: ['F', null, null, 'BIG', 'SMALL'], SMALL: ['F'] };
+  for (let i = 1; i <= 11; i++) deep[`F${i}`] = ['M', null, null, i < 11 ? `F${i + 1}` : null];
+  Object.assign(deep, { BIG: ['M', null, null, 'A', 'B'], A: ['M', null, null, 'C', 'D'], B: ['F', null, null, 'E', 'G'], C: ['M'], D: ['F'], E: ['M'], G: ['F'] });
+
+  it('shows everything, without tabs', () => {
+    const f = fan('all', deep);
+    expect(f.ancestry.shownGenerations).toBe(11);
+    expect(f.tabs).toEqual([]);
+    expect(f.radius).toBeGreaterThan(fan(10, deep).radius);
+  });
+  it('sizes branches by what they hold but keeps the two halves equal', () => {
+    const at = (id) => fan('all', deep).cells.find((c) => c.id === id);
+    const width = (id) => at(id).a1 - at(id).a0;
+    expect(width('F1')).toBeCloseTo(FAN_SWEEP / 2);
+    expect(width('M1')).toBeCloseTo(FAN_SWEEP / 2);
+    expect(width('BIG')).toBeGreaterThan(1.5 * width('SMALL'));
+    expect(at('BIG').a1).toBeCloseTo(at('SMALL').a0);
+    expect(at('A').a0).toBeCloseTo(at('BIG').a0);
+  });
+  it('marks a gap only where one of two parents is missing', () => {
+    const gaps = fan('all', deep).gaps;
+    expect(gaps).toHaveLength(10);
+    expect(gaps.every((g) => g.parent === 'mother')).toBe(true);
+  });
+  it('looks like any other fan when there are few generations', () => {
+    expect(fan('all').cells).toEqual(fan(10).cells);
+  });
+});
+
 describe('slicePath', () => {
   it('draws a closed ring segment', () => {
     expect(slicePath(0, 90, 10, 20)).toMatch(/^M.*A.*L.*A.*Z$/);

@@ -78,7 +78,12 @@
 <div class="layout">
   <div class="toolbar">
     <div class="toolbar-left">
-      <a href={`${base}/`} class="app-icon" aria-label="Go to family tree home">
+      <a
+        href={personHref(userConfig.DEFAULT_PERSON_ID, view)}
+        class="app-icon"
+        aria-label="Go to family tree home"
+        onclick={() => (selection = null)}
+      >
         <svg
           viewBox="0 0 24 24"
           width="24"

@@ -37,11 +37,12 @@ export function buildTimeline(model, rootId, depth) {
   const y = (id) => years.get(id).year * PX_PER_YEAR;
   const xs = placeColumns(rootId, placedParents, y);
 
+  const merges = new Set(edges.filter((e) => e.repeat).map((e) => e.parent));
   const nodes = order.map((id) => {
     const { gen, lines, places } = shown.get(id);
     const { father, mother } = parentsOf(model, id);
     const hidden = gen === depth && [father, mother].some((p) => p && !shown.has(p));
-    return { id, gen, lines, places, ...years.get(id), x: xs.get(id), y: y(id), more: hidden ? ancestry.heightOf(id) : 0 };
+    return { id, gen, lines, places, merges: merges.has(id), ...years.get(id), x: xs.get(id), y: y(id), more: hidden ? ancestry.heightOf(id) : 0 };
   });
   const left = Math.min(...nodes.map((n) => n.x));
   const right = Math.max(...nodes.map((n) => n.x));
@@ -179,9 +180,10 @@ const CHAR_WIDTH = LABEL_SIZE * 0.56;
 export const dotRadius = (k) => Math.min(DOT_RADIUS, Math.max(2.5, SPACING * k * 0.42));
 
 // Which names and +N badges fit at scale `k`, in screen pixels. Badges go
-// first (largest N where they compete), then `priority` people, then the
-// nearest generations. Names stay between the `limits` { left, right }.
-// Returns id -> { side: 'right' | 'left' | null, badge: boolean }.
+// first (largest N where they compete), then `priority` people, then those where
+// lines merge, then the nearest generations. A priority name may cover other
+// dots if there is no free spot, but never another name. Names stay between the `limits` { left, right }.
+// Returns id -> { side: 'right' | 'left' | 'above' | 'below' | null, badge: boolean }.
 export function placeLabels(nodes, k, priority = new Set(), limits = { left: -Infinity, right: Infinity }) {
   const CELL = 60;
   const radius = dotRadius(k);
@@ -197,15 +199,15 @@ export function placeLabels(nodes, k, priority = new Set(), limits = { left: -In
   const add = (box) => {
     for (const key of cellsOf(box)) grid.set(key, [...(grid.get(key) || []), box]);
   };
-  const free = (box) =>
+  const free = (box, ignoreDots = false) =>
     cellsOf(box).every((key) =>
-      (grid.get(key) || []).every((o) => box[2] <= o[0] || box[0] >= o[2] || box[3] <= o[1] || box[1] >= o[3])
+      (grid.get(key) || []).every((o) => (ignoreDots && o.dot) || box[2] <= o[0] || box[0] >= o[2] || box[3] <= o[1] || box[1] >= o[3])
     );
 
   const labels = new Map();
   for (const n of nodes) {
     labels.set(n.id, { side: null, badge: false });
-    add([n.x * k - radius, n.y * k - radius, n.x * k + radius, n.y * k + radius]);
+    add(Object.assign([n.x * k - radius, n.y * k - radius, n.x * k + radius, n.y * k + radius], { dot: true }));
   }
   for (const n of nodes.filter((m) => m.more).sort((a, b) => b.more - a.more)) {
     const box = [n.x * k - 12, n.y * k - radius - 17, n.x * k + 12, n.y * k - radius - 1];
@@ -213,16 +215,27 @@ export function placeLabels(nodes, k, priority = new Set(), limits = { left: -In
     add(box);
     labels.get(n.id).badge = true;
   }
-  const byImportance = [...nodes].sort((a, b) => priority.has(b.id) - priority.has(a.id) || a.gen - b.gen);
+  const byImportance = [...nodes].sort((a, b) => priority.has(b.id) - priority.has(a.id) || Boolean(b.merges) - Boolean(a.merges) || a.gen - b.gen);
   for (const n of byImportance) {
     const width = n.name.length * CHAR_WIDTH;
-    const y0 = n.y * k - LABEL_SIZE / 2;
-    const right = [n.x * k + offset, y0, n.x * k + offset + width, y0 + LABEL_SIZE];
-    const left = [n.x * k - offset - width, y0, n.x * k - offset, y0 + LABEL_SIZE];
-    const fits = (box) => box[0] >= limits.left && box[2] <= limits.right && free(box);
-    const side = fits(right) ? 'right' : fits(left) ? 'left' : null;
+    const [x, y, half] = [n.x * k, n.y * k, LABEL_SIZE / 2];
+    // Above a +N badge if there is one.
+    const up = y - radius - 3 - (labels.get(n.id).badge ? 17 : 0);
+    const down = y + radius + 3;
+    const spots = {
+      right: [x + offset, y - half, x + offset + width, y + half],
+      left: [x - offset - width, y - half, x - offset, y + half],
+      above: [x - width / 2, up - LABEL_SIZE, x + width / 2, up],
+      below: [x - width / 2, down, x + width / 2, down + LABEL_SIZE]
+    };
+    const find = (sides, ignoreDots) =>
+      sides.find((s) => spots[s][0] >= limits.left && spots[s][2] <= limits.right && free(spots[s], ignoreDots));
+    const side =
+      find(['right', 'left', 'above', 'below']) ??
+      (priority.has(n.id) ? find(['above', 'below', 'right', 'left'], true) : null) ??
+      null;
     if (!side) continue;
-    add(side === 'right' ? right : left);
+    add(spots[side]);
     labels.get(n.id).side = side;
   }
   return labels;

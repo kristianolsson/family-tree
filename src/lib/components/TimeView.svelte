@@ -22,7 +22,7 @@
   const LINE_NAMES = ["Father's father", "Father's mother", "Mother's father", "Mother's mother"];
   const SEVERAL = 'several';
   const MAX_NAME = 22;
-  const MAX_STRETCH = 3;
+  const MAX_STRETCH = 6;
   const AXIS_WIDTH = 40;
 
   let hover = $state.raw(null);
@@ -114,6 +114,15 @@
     const next = roundScale(k);
     if (next !== labelScale) queueMicrotask(() => (labelScale = next));
     return '';
+  }
+
+  // Mirrors the spots placeLabels() checked.
+  function labelSpot({ side, badge }, r) {
+    const half = LABEL_SIZE / 2;
+    if (side === 'right') return { x: r + 4, y: 0, 'text-anchor': 'start' };
+    if (side === 'left') return { x: -r - 4, y: 0, 'text-anchor': 'end' };
+    const y = side === 'above' ? -r - 3 - (badge ? 17 : 0) - half : r + 3 + half;
+    return { x: 0, y, 'text-anchor': 'middle' };
   }
 
   function edgePath({ child, parent }) {
@@ -225,9 +234,8 @@
                 />
                 {#if label?.side}
                   <text
-                    x={label.side === 'right' ? r + 4 : -r - 4}
-                    font-size={LABEL_SIZE}
-                    text-anchor={label.side === 'right' ? 'start' : 'end'}>{n.name}</text
+                    {...labelSpot(label, r)}
+                    font-size={LABEL_SIZE}>{n.name}</text
                   >
                 {/if}
               </g>

@@ -17,6 +17,10 @@ describe('buildTimeline', () => {
     expect(n.ME.y - n.DAD.y).toBe(30 * PX_PER_YEAR);
     expect(n.TOP.y).toBeLessThan(n.GF.y);
   });
+  it('marks people where lines merge', () => {
+    const merging = timeline().nodes.filter((n) => n.merges).map((n) => n.id);
+    expect(merging.sort()).toEqual(['GF', 'GM']);
+  });
   it('puts the father left of the mother', () => {
     const n = byId(timeline());
     expect(n.DAD.x).toBeLessThan(n.MOM.x);
@@ -37,6 +41,11 @@ describe('buildTimeline', () => {
     const n = byId(t);
     expect(t.hasYears).toBe(false);
     expect(n.B.y).toBeLessThan(n.A.y);
+  });
+  it("shows everyone for depth 'all'", () => {
+    const t = timeline(cousins, 'ME', 'all');
+    expect(t.nodes).toHaveLength(9);
+    expect(t.nodes.every((n) => n.more === 0)).toBe(true);
   });
   it('marks where a line continues past the shown depth', () => {
     const n = byId(timeline(cousins, 'ME', 3));
@@ -68,11 +77,26 @@ describe('pathToCenter', () => {
 
 describe('placeLabels', () => {
   const node = (id, x, y, gen = 1) => ({ id, x, y, gen, more: 0, name: 'Anna Berg' });
-  it('uses the left side when the right is taken, and skips what does not fit', () => {
+  it('uses the left side when the right is taken, then above', () => {
     const labels = placeLabels([node('a', 0, 0), node('b', 30, 0), node('c', -30, 0)], 1);
-    expect(labels.get('a').side ?? null).toBeNull();
+    expect(labels.get('a').side).toBe('above');
     expect(labels.get('b').side).toBe('right');
     expect(labels.get('c').side).toBe('left');
+  });
+  it('goes above or below when both sides are taken', () => {
+    const nodes = [node('a', 0, 0), node('l', -12, 0, 5), node('r', 12, 0, 5)];
+    expect(placeLabels(nodes, 1).get('a').side).toBe('above');
+    expect(placeLabels([...nodes, node('t', 0, -14, 5)], 1).get('a').side).toBe('below');
+  });
+  it('names people where lines merge before nearer generations', () => {
+    const nodes = [node('near', 0, 0, 1), { ...node('merge', 0, 8, 6), merges: true }];
+    expect(placeLabels(nodes, 1).get('merge').side).toBe('right');
+  });
+  it('always names a prioritised person, even among dots', () => {
+    const crowd = [-12, 12].flatMap((x) => [-14, 0, 14].map((y) => node(`${x},${y}`, x, y, 5)));
+    const nodes = [node('a', 0, 0), node('t', 0, -14, 5), node('b', 0, 14, 5), ...crowd];
+    expect(placeLabels(nodes, 1).get('a').side).toBeNull();
+    expect(placeLabels(nodes, 1, new Set(['a'])).get('a').side).toBe('above');
   });
   it('keeps names inside the limits', () => {
     const labels = placeLabels([node('a', 0, 0)], 1, new Set(), { left: -10, right: 10 });

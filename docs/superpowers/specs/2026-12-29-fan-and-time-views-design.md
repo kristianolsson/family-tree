@@ -9,7 +9,7 @@ by birth year). Built in that order on shared parts. No new dependencies.
 - A Tree / Fan / Time switch in the person page toolbar. The view lives in the URL
   (`?view=fan`, `?view=time`; none = tree), so it is shareable and survives re-centering,
   search and back/forward. Unknown values fall back to the tree.
-- Fan and Time share one "Up" depth: 3-10, default 8 (`CHART_DEPTH_OPTIONS`,
+- Fan and Time share one "Up" depth: 3-10 or all, default 8 (`CHART_DEPTH_OPTIONS`,
   `DEFAULT_CHART_DEPTH`). "Down" and "Collapse repeats" only show for the tree.
 - Header: "Showing X of Y generations · N of M ancestors". M counts each person once.
 - Clicking a person selects them: the details panel shows them, with a "Center here" button.
@@ -28,6 +28,9 @@ by birth year). Built in that order on shared parts. No new dependencies.
   32 (one per generation-5 branch). Tooltip: how many more generations and ancestors.
   Clicking re-centers on that branch's generation-5 person (at depth 5 or less, on the edge
   person). A line that simply ends gets no tab.
+- "All" past 10 generations sizes branches by the lines they hold, keeping the two halves
+  equal, because equal splits would be far thinner than a pixel.
+- The legend lists areas by how many shown ancestors they have; Other and Not recorded last.
 - Color by birthplace area (default) or by father's / mother's side.
 - A person filling several places gets a gold edge everywhere; hovering lights up all of them.
 

@@ -8,7 +8,7 @@
   let { bounds, fitKey, label, insets = { left: 0, right: 0 }, children, overlay } = $props();
 
   const DRAG_THRESHOLD_PX = 4;
-  const MAX_SCALE = 8;
+  const MAX_SCALE = 16;
   // On narrow screens the buttons sit in a row along the bottom, kept clear of the chart.
   const NARROW_PX = 500;
   const BUTTON_ROW_PX = 48;

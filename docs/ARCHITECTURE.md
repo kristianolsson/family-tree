@@ -170,16 +170,16 @@ the build, not by automated visual checks.
 Two ancestor charts sit beside the tree, picked with `ViewSwitch.svelte` in
 the toolbar. The view is the `view` query parameter (`src/lib/data/views.js`;
 absent = tree), read from `page.url` on the person page, and
-`selectPerson()` carries it along so search, the map and re-centering stay
-in the same view. Both charts are our own SVG: no library, and they talk
+`personHref()` carries it along so search, the map, re-centering and the
+home icon stay in the same view. Both charts are our own SVG: no library, and they talk
 only to the model, like everything else outside `TreeView`.
 
 A click in a chart *selects* instead of navigating: the person page keeps
 `selection` (`{ centerId, id }`), shows that person in `PersonPanel`, and
 passes `onCenter`, which adds the "Center here" button. Storing the
 `centerId` it was made under means a selection lapses by itself as soon as
-someone else is centered. Both charts share one depth, 3-10 generations
-(`CHART_DEPTH_OPTIONS`); beyond that slices are too thin to use.
+someone else is centered. Both charts share one depth, 3-10 generations or
+`'all'` (`CHART_DEPTH_OPTIONS`).
 
 - `src/lib/data/ancestry.js` — `parentsOf()` sorts parents into a father and
   a mother slot; `buildAncestry()` returns every pedigree place down to the
@@ -190,7 +190,10 @@ someone else is centered. Both charts share one depth, 3-10 generations
   of known people) and `tabs`. Tabs are grouped by generation-5 branch, so
   there are never more than 32, and lead to that branch's generation-5
   person. A line that ends gets no tab, so "unknown" (dashed) and "not
-  shown" (+N) can't be confused.
+  shown" (+N) can't be confused. With `'all'` and more than 10 generations,
+  equal halves would leave slices far below a pixel, so each branch's angle
+  grows with the number of lines in it instead; the father's and mother's
+  halves stay equal, and a line that ends simply stops.
 - `src/lib/data/birthArea.js` — turns a birth place into an area. By default
   the last part before the country. `BIRTH_AREAS` in `config.js` lists areas
   instead, for places written in mixed styles:
@@ -205,13 +208,15 @@ someone else is centered. Both charts share one depth, 3-10 generations
   by packing the father's and mother's branches as close as each 12-unit row
   allows. A person reached by several lines is placed by the nearest one;
   the others get a dashed line. `placeLabels()` decides which names and
-  badges fit at a zoom level.
+  badges fit at a zoom level; people where lines merge go before nearer
+  generations, and everyone on a selected line is named if at all possible.
 - `src/lib/data/chartColors.js` — the palettes, checked for color-vision
   deficiency. Eight area colors can't all be told apart by everyone, so the
   tooltip names the place and hovering a legend entry dims the rest.
-- `src/lib/data/personLabel.js` — years and shortened names; a recorded
-  shorter variant of the same name wins, since it shows which given name
-  was used.
+- `src/lib/data/personLabel.js` — years and names for the charts. A
+  recorded shorter variant of the full name ("Maria Berg" for "Anna Maria
+  Berg") is taken as the name they go by and always used; the tooltip and
+  panel give the full name.
 - `ChartCanvas.svelte` — pan, wheel and pinch zoom, and fit. It captures the
   pointer only once a drag starts, and swallows the click that ends a drag.
   It re-fits on resize until the user has moved the chart.

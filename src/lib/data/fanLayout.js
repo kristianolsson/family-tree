@@ -7,8 +7,18 @@ const RING_WIDTHS = [46, 46, 46, 84, 84, 78, 70, 58, 44, 44];
 // Tabs outside the rim are grouped by this generation, so at most 32 of them.
 const TAB_GENERATION = 5;
 
-const ringEdges = [CENTER_RADIUS];
-for (const width of RING_WIDTHS) ringEdges.push(ringEdges.at(-1) + width);
+// Rings past the listed ones keep the last width.
+function ringEdge(gen) {
+  let edge = CENTER_RADIUS;
+  for (let i = 0; i < gen; i++) edge += RING_WIDTHS[Math.min(i, RING_WIDTHS.length - 1)];
+  return edge;
+}
+
+// With more generations than this, 'all' sizes branches by what they hold:
+// equal halves at every step would make the outer slices far too thin to see.
+const MAX_EQUAL_GENERATIONS = 10;
+// Below 1, so a small branch beside a huge one keeps a usable width.
+const SHARE_EXPONENT = 0.5;
 
 // Degrees clockwise from straight up.
 function angles(gen, index) {
@@ -18,7 +28,38 @@ function angles(gen, index) {
 }
 
 function cell(gen, index) {
-  return { gen, index, key: `${gen}-${index}`, ...angles(gen, index), r0: ringEdges[gen - 1], r1: ringEdges[gen] };
+  return { gen, index, key: `${gen}-${index}`, ...angles(gen, index), r0: ringEdge(gen - 1), r1: ringEdge(gen) };
+}
+
+// Angles for every slot, keyed like cells, with each branch's share growing
+// with the number of lines in it. The two parents' halves stay equal. When
+// only one parent is known the other keeps a sliver, returned as a gap; a
+// line that ends altogether just stops.
+function weightedAngles(slots) {
+  const known = new Set(slots.map((s) => `${s.gen}-${s.index}`));
+  const lines = new Map();
+  const spans = new Map([['0-0', { a0: -FAN_SWEEP / 2, a1: FAN_SWEEP / 2 }]]);
+  const gaps = [];
+  const parentKeys = (s) => [0, 1].map((side) => `${s.gen + 1}-${s.index * 2 + side}`);
+
+  const outward = [...slots].sort((a, b) => a.gen - b.gen);
+  for (const slot of [...outward].reverse()) {
+    const [f, m] = parentKeys(slot).map((k) => (known.has(k) ? lines.get(k) : 0));
+    lines.set(`${slot.gen}-${slot.index}`, f || m ? Math.max(f, 1) + Math.max(m, 1) : 1);
+  }
+  for (const slot of outward) {
+    const [fk, mk] = parentKeys(slot);
+    if (!known.has(fk) && !known.has(mk)) continue;
+    const { a0, a1 } = spans.get(`${slot.gen}-${slot.index}`);
+    const [f, m] = [fk, mk].map((k) => (lines.get(k) ?? 1) ** SHARE_EXPONENT);
+    const split = a0 + (a1 - a0) * (slot.gen === 0 ? 0.5 : f / (f + m));
+    spans.set(fk, { a0, a1: split });
+    spans.set(mk, { a0: split, a1 });
+    for (const [side, key] of [fk, mk].entries()) {
+      if (!known.has(key)) gaps.push({ gen: slot.gen + 1, index: slot.index * 2 + side, childId: slot.id });
+    }
+  }
+  return { spans, gaps };
 }
 
 export function polar(angle, radius) {
@@ -40,19 +81,25 @@ export function slicePath(a0, a1, r0, r1) {
 
 export function buildFan(model, rootId, depth) {
   const ancestry = buildAncestry(model, rootId, depth);
+  const weighted = ancestry.shownGenerations > MAX_EQUAL_GENERATIONS ? weightedAngles(ancestry.slots) : null;
+  const place = (gen, index) => ({ ...cell(gen, index), ...weighted?.spans.get(`${gen}-${index}`) });
   const cells = ancestry.slots
     .filter((s) => s.gen > 0)
-    .map((s) => ({ ...cell(s.gen, s.index), id: s.id, places: ancestry.people.get(s.id).places }));
+    .map((s) => ({ ...place(s.gen, s.index), id: s.id, places: ancestry.people.get(s.id).places }));
 
   const filled = new Set(cells.map((c) => c.key));
-  const gaps = ancestry.slots
-    .filter((s) => s.gen < depth && s.gen < ancestry.shownGenerations)
+  const parentOf = (index) => (index % 2 ? 'mother' : 'father');
+  const equalGaps = () => ancestry.slots
+    .filter((s) => s.gen < ancestry.shownGenerations)
     .flatMap((s) =>
       [0, 1]
         .map((side) => cell(s.gen + 1, s.index * 2 + side))
         .filter((g) => !filled.has(g.key))
-        .map((g) => ({ ...g, childId: s.id, parent: g.index % 2 ? 'mother' : 'father' }))
+        .map((g) => ({ ...g, childId: s.id, parent: parentOf(g.index) }))
     );
+  const gaps = weighted
+    ? weighted.gaps.map((g) => ({ ...place(g.gen, g.index), childId: g.childId, parent: parentOf(g.index) }))
+    : equalGaps();
 
   return {
     ancestry,
@@ -61,10 +108,10 @@ export function buildFan(model, rootId, depth) {
     tabs: buildTabs(model, ancestry, depth),
     rings: Array.from({ length: ancestry.shownGenerations }, (_, i) => ({
       gen: i + 1,
-      r0: ringEdges[i],
-      r1: ringEdges[i + 1]
+      r0: ringEdge(i),
+      r1: ringEdge(i + 1)
     })),
-    radius: ringEdges[ancestry.shownGenerations]
+    radius: ringEdge(ancestry.shownGenerations)
   };
 }
 

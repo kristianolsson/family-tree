@@ -19,10 +19,10 @@ describe('person labels', () => {
       'Anna Maria Lindqvist', 'Anna Lindqvist', 'Anna Lind…', 'Anna', ''
     ]);
   });
-  it('shortens to the given name a recorded variant uses', () => {
+  it('uses the everyday name when a variant records one', () => {
     const p = named('Anna Maria Lindqvist');
     p.names.push({ value: 'Maria Lindqvist', type: 'variant' }, { value: 'Maria Berg', type: 'married' });
-    expect(fitName(p, 30)).toBe('Anna Maria Lindqvist');
+    expect(fitName(p, 30)).toBe('Maria Lindqvist');
     expect(fitName(p, 16)).toBe('Maria Lindqvist');
     expect(fitName(p, 6)).toBe('Maria');
   });

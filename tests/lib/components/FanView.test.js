@@ -45,6 +45,11 @@ describe('FanView', () => {
     expect(container.querySelector('.cell[data-person="DAD"]')).toHaveClass('dimmed');
     expect(container.querySelector('.cell[data-person="MOM"]')).not.toHaveClass('dimmed');
   });
+  it('lists the most common birthplaces first, with the catch-alls last', () => {
+    const spec = { ...cousins, DM: ['F', 1932, 'Beta, Sweden'], GF: ['M', 1900, null, 'TOP', null] };
+    const { container } = setup({ model: modelFrom(spec) });
+    expect([...container.querySelectorAll('.chart-legend .name')].map((e) => e.textContent)).toEqual(['Beta', 'Alpha', 'Not recorded']);
+  });
   it("switches to father's / mother's side colors", async () => {
     setup();
     await fireEvent.click(screen.getByRole('button', { name: /mother's side/i }));

@@ -71,10 +71,14 @@
       if (!ids.has(cell.group)) ids.set(cell.group, new Set());
       ids.get(cell.group).add(cell.id);
     }
-    const order = colorBy === 'side' ? ["Father's side", "Mother's side"] : [...areaColors.keys(), OTHER_AREA, NOT_RECORDED];
-    return order
-      .filter((key) => ids.has(key))
-      .map((key) => ({ key, label: key, color: colorOf(key), count: ids.get(key).size }));
+    const items = (keys) =>
+      keys.filter((key) => ids.has(key)).map((key) => ({ key, label: key, color: colorOf(key), count: ids.get(key).size }));
+    if (colorBy === 'side') return items(["Father's side", "Mother's side"]);
+    // Most common first; the catch-all groups stay last whatever their size.
+    return [
+      ...items([...areaColors.keys()]).sort((a, b) => b.count - a.count),
+      ...items([OTHER_AREA, NOT_RECORDED])
+    ];
   });
   let notes = $derived(
     [

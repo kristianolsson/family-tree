@@ -23,11 +23,12 @@ export function parentsOf(model, id) {
 }
 
 // Everything the ancestor charts need to know about `rootId`'s ancestry.
-// `slots` has one entry per place in the pedigree down to `depth` (a repeated
+// `slots` has one entry per place in the pedigree down to that depth, or every one for 'all' (a repeated
 // ancestor fills several): `index` counts from the father's side, so a slot's
 // parents sit at 2 * index and 2 * index + 1 one generation further back.
 // `people` has one entry per person shown, at their nearest generation.
-export function buildAncestry(model, rootId, depth) {
+export function buildAncestry(model, rootId, depthOption) {
+  const depth = depthOption === 'all' ? Infinity : depthOption;
   const slots = [];
   const people = new Map();
 
@@ -38,7 +39,7 @@ export function buildAncestry(model, rootId, depth) {
     entry.gen = Math.min(entry.gen, gen);
     entry.places += 1;
     // Grandparent lines 0-3; a parent belongs to both of their own parents'.
-    if (gen >= 2) entry.lines.add(index >> (gen - 2));
+    if (gen >= 2) entry.lines.add(Math.floor(index / 2 ** (gen - 2)));
     else if (gen === 1) entry.lines.add(index * 2).add(index * 2 + 1);
     people.set(id, entry);
     if (gen >= depth) return;
