@@ -4,7 +4,7 @@ import { fitName, lifeYears } from '../../../src/lib/data/personLabel.js';
 
 describe('views', () => {
   it('falls back to the tree for a missing or unknown view', () => {
-    expect([parseView(null), parseView('nope'), parseView('fan')]).toEqual(['tree', 'tree', 'fan']);
+    expect([parseView(null), parseView('nope'), parseView('map')]).toEqual(['tree', 'tree', 'map']);
   });
   it('adds nothing to the URL for the tree', () => {
     expect([viewQuery('tree'), viewQuery('fan')]).toEqual(['', '?view=fan']);

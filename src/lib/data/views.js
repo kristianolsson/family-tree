@@ -1,7 +1,8 @@
 export const VIEWS = [
   { id: 'tree', label: 'Tree' },
   { id: 'fan', label: 'Fan' },
-  { id: 'time', label: 'Time' }
+  { id: 'time', label: 'Time' },
+  { id: 'map', label: 'Map' }
 ];
 
 export function parseView(value) {

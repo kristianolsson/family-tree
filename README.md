@@ -26,7 +26,7 @@ repo's GitHub Pages deployment (Settings → Pages).
   the centered person.
 - Fan and Time show 3–10 generations or all of them ("Up"), and a click there opens the
   person's details with a "Center here" button. The view is part of the
-  link (`?view=fan`, `?view=time`).
+  link (`?view=fan`, `?view=time`, `?view=map`).
 - **Search** across every name variant a person has, with birth years to
   tell same-named people apart.
 - **Levels control** — "Up" (ancestors) and "Down" (descendants) dropdowns
@@ -41,8 +41,7 @@ repo's GitHub Pages deployment (Settings → Pages).
 - **Detail panel** with dates, places, occupations, notes, name variants,
   marriages and source citations; citations open the scanned source image.
   It's a sidebar on desktop and docks to the bottom on mobile.
-- **Ancestor map** — a "Map" button (globe icon, left of the levels
-  control) opens a heatmap of where the selected person's ancestors were
+- **Ancestor map** — a heatmap of where the selected person's ancestors were
   born, using their whole ancestry regardless of the levels limit. Each
   place gets a circle sized by how many ancestors were born there, with a
   popup naming them. An Ancestors / Everyone toggle in the map header
@@ -118,7 +117,7 @@ is served with the site.
 
 ## Map data
 
-The Map overlay needs coordinates for each person's birth place, stored in
+The Map view needs coordinates for each person's birth place, stored in
 `static/data/places.json` (shape in `docs/schema.md`). Fill it with:
 
     npm run geocode
@@ -138,7 +137,7 @@ countries first and only worldwide if nothing matches, so a bare "Husum"
 doesn't land in Germany. Places already in `places.json` aren't
 re-looked-up — delete an entry to redo it.
 
-Without `places.json` the app works normally; the overlay just shows a hint.
+Without `places.json` the app works normally; the map view just shows a hint.
 Map tiles and data are (c) OpenStreetMap contributors. The template ships
 a small fictional sample `places.json`; if you blank the dataset with
 `npm run setup`, it is reset to `{}`.

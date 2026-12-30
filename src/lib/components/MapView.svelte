@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { base } from '$app/paths';
   import { markerRadius, clusterGroups } from '$lib/data/ancestorMap.js';
+  import { viewQuery } from '$lib/data/views.js';
   import { buildPopupContent } from './mapPopup.js';
   import 'leaflet/dist/leaflet.css';
 
@@ -11,6 +12,9 @@
 
   onMount(() => {
     let map;
+    // The details panel can open and close beside the map.
+    const resizes = new ResizeObserver(() => map?.invalidateSize());
+    resizes.observe(container);
     let cancelled = false;
 
     (async () => {
@@ -48,7 +52,7 @@
           }).addTo(markers);
           const popup = buildPopupContent(g, {
             noun,
-            personHref: (id) => `${base}/person/${id}`,
+            personHref: (id) => `${base}/person/${id}${viewQuery('map')}`,
             onSelectPerson,
             // Re-measure after the person list opens or closes.
             onResize: () => marker.getPopup()?.update()
@@ -74,6 +78,7 @@
 
     return () => {
       cancelled = true;
+      resizes.disconnect();
       if (map) map.remove();
     };
   });

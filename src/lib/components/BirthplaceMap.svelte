@@ -3,7 +3,7 @@
   import { fitName } from '$lib/data/personLabel.js';
   import { collectAncestors, buildHeatData } from '$lib/data/ancestorMap.js';
 
-  let { model, personId, places, onClose, onSelectPerson } = $props();
+  let { model, personId, places, onSelectPerson } = $props();
 
   // 'ancestors' = the selected person's ancestry; 'everyone' = every person in the tree.
   let scope = $state('ancestors');
@@ -13,9 +13,7 @@
   let noun = $derived(scope === 'everyone' ? 'people' : 'ancestors');
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && onClose()} />
-
-<div class="map-overlay" role="dialog" aria-modal="true" aria-label="Birthplace map">
+<section class="birthplace-map" aria-label="Birthplace map">
   <header class="map-header">
     <h2>Where {whose} were born</h2>
     <div class="map-scope" role="group" aria-label="Who to show">
@@ -27,9 +25,6 @@
       </button>
     </div>
     <span class="map-note">{heat.placed} of {heat.total} {noun} placed</span>
-    <button type="button" class="map-close" aria-label="Close map" onclick={() => onClose()}>
-      ✕
-    </button>
   </header>
   <div class="map-body">
     {#if heat.total === 0}
@@ -37,34 +32,33 @@
     {:else if heat.placed === 0}
       <p class="map-empty">No birthplaces with coordinates yet — run <code>npm run geocode</code>.</p>
     {:else}
-      <!-- MapView builds its layers once on mount, so remount it when the scope changes. -->
-      {#key scope}
+      <!-- MapView builds its layers once on mount, so remount it when who it shows changes. -->
+      {#key `${scope}-${personId}`}
         <MapView groups={heat.groups} {noun} {onSelectPerson} />
       {/key}
     {/if}
   </div>
-</div>
+</section>
 
 <style>
-  .map-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
+  .birthplace-map {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    background: var(--surface);
+    min-width: 0;
+    min-height: 0;
     color: var(--ink);
   }
   .map-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--rule);
+    gap: 0.4rem 1rem;
+    padding: 0.5rem 1rem;
   }
   h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 0.95rem;
   }
   .map-scope {
     display: flex;
@@ -97,22 +91,10 @@
     font-size: 0.85rem;
     color: var(--ink-dim);
   }
-  .map-close {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink-dim);
-    cursor: pointer;
-  }
-  .map-close:hover {
-    background: var(--bg);
-    color: var(--ink);
-  }
   .map-body {
     position: relative;
+    /* Keeps Leaflet's high z-indexes below the page's own controls. */
+    isolation: isolate;
     flex: 1;
     min-height: 0;
   }

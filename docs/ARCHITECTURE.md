@@ -85,13 +85,11 @@ one per union with a date.
 
 ## Ancestor map
 
-A "Map" button (globe icon, first item in the toolbar's right-hand group,
-left of the Up/Down pickers) on the person page opens `MapOverlay.svelte`,
-a full-viewport heatmap of the selected person's ancestors' birthplaces.
-It uses the whole ancestry regardless of the levels limit and counts
+The Map view (`?view=map`, see "Fan and Time views" for how views work) is
+`BirthplaceMap.svelte`, a heatmap of the centered person's ancestors'
+birthplaces. It uses the whole ancestry (so there is no levels picker) and counts
 ancestors only — not the selected person. The title names that person (the
-centered one, which in the charts can differ from the one whose details are
-open). The header shows "N of M
+centered one, which can differ from the one whose details are open). The header shows "N of M
 ancestors placed" so people with no recorded or unresolved birth place are
 visible as a gap; with no known ancestors, or none with coordinates, it
 shows a short message instead of the map.
@@ -105,8 +103,8 @@ count and popups say "people" instead of "ancestors". Switching remounts
   those ancestors' birth places into weighted points using `places`.
   Places pinned at identical coordinates merge into one point (the popup
   lists the places it covers).
-- `src/lib/components/MapOverlay.svelte` — the overlay shell (title, scope
-  toggle, close, empty-state hint when there are no coordinates).
+- `src/lib/components/BirthplaceMap.svelte` — the view around the map (title,
+  scope toggle, empty-state hint when there are no coordinates).
 - `src/lib/components/MapView.svelte` — the Leaflet map and `leaflet.heat`
   layer, with OpenStreetMap tiles. Heat intensity is scaled to the busiest
   place (`max` = the largest group count). Each place also gets a circle
@@ -127,8 +125,8 @@ count and popups say "people" instead of "ancestors". Switching remounts
   button, so the people list isn't buried. `buildHeatData()`
   supplies that list as each group's `people`. Each name is a real link
   to `/person/<id>` (so cmd/ctrl-click opens a new tab); a plain click
-  calls `onSelectPerson`, which the person page wires to close the map
-  and navigate. The whole popup is capped at 60% of the map's height
+  calls `onSelectPerson`, which shows that person's details beside the map,
+  as in the charts. The whole popup is capped at 60% of the map's height
   (Leaflet's `maxHeight`) and scrolls, so long merged place and people
   lists stay on screen.
 - `scripts/geocode-places.mjs` (`npm run geocode`) — fills `places.json`.
@@ -144,11 +142,11 @@ count and popups say "people" instead of "ancestors". Switching remounts
 
 Data flow: `static/data/places.json` -> `loadDataset.js` (fetched at runtime
 like the other data files; a missing file yields an empty map and the
-hint, the app still works) -> `person/[id]/+page.svelte` -> `MapOverlay`.
+hint, the app still works) -> `person/[id]/+page.svelte` -> `BirthplaceMap`.
 `places.json` is documented in `docs/schema.md`.
 
-The overlay is lazy-loaded: the page `import()`s `MapOverlay.svelte` on
-first click, so Leaflet stays out of the initial bundle. Leaflet and
+The view is lazy-loaded: the page `import()`s `BirthplaceMap.svelte` when
+it is first shown, so Leaflet stays out of the initial bundle. Leaflet and
 `leaflet.heat` are imported only in `MapView.svelte` — the same kind of
 seam as `family-chart` in `TreeView`; verify with
 `grep -rli leaflet src/` (should list only `MapView.svelte`).

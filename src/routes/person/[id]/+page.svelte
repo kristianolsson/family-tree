@@ -38,13 +38,6 @@
   let ancestryDepth = $state(userConfig.DEFAULT_ANCESTRY_DEPTH ?? DEFAULT_ANCESTRY_DEPTH);
   let collapseRepeats = $state(userConfig.DEFAULT_COLLAPSE_REPEATS ?? DEFAULT_COLLAPSE_REPEATS);
   let panelOpen = $state(true);
-  let MapOverlay = $state(null);
-  let mapOpen = $state(false);
-
-  async function openMap() {
-    MapOverlay ??= (await import('$lib/components/MapOverlay.svelte')).default;
-    mapOpen = true;
-  }
 
   function selectPerson(id) {
     goto(personHref(id, view));
@@ -104,23 +97,6 @@
     </div>
     <div class="depth-pickers">
       <ViewSwitch {view} hrefFor={(v) => personHref(data.personId, v)} />
-      <button type="button" class="map-btn" aria-label="Show ancestor map" onclick={openMap}>
-        <svg
-          viewBox="0 0 24 24"
-          width="16"
-          height="16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <ellipse cx="12" cy="12" rx="4" ry="9" />
-          <path d="M3 12 H21" />
-        </svg>
-        Map
-      </button>
       {#if view === 'tree'}
         <DepthPicker
           label="Up"
@@ -138,7 +114,7 @@
           <input type="checkbox" bind:checked={collapseRepeats} />
           Collapse repeats
         </label>
-      {:else}
+      {:else if view !== 'map'}
         <DepthPicker
           label="Up"
           options={CHART_DEPTH_OPTIONS}
@@ -168,6 +144,20 @@
         onSelectPerson={showDetails}
         onCenterPerson={selectPerson}
       />
+    {:else if view === 'map'}
+      <!-- Loaded on demand, so the map library stays out of the initial bundle. -->
+      {#await import('$lib/components/BirthplaceMap.svelte')}
+        <p class="loading">Loading map…</p>
+      {:then { default: BirthplaceMap }}
+        <BirthplaceMap
+          model={data.model}
+          personId={data.personId}
+          places={data.places}
+          onSelectPerson={showDetails}
+        />
+      {:catch}
+        <p class="loading">The map could not be loaded. Check your connection and reload.</p>
+      {/await}
     {:else}
       <TreeView
         data={data.model}
@@ -226,18 +216,6 @@
       {/if}
     </div>
   </div>
-  {#if mapOpen && MapOverlay}
-    <MapOverlay
-      model={data.model}
-      personId={data.personId}
-      places={data.places}
-      onClose={() => (mapOpen = false)}
-      onSelectPerson={(id) => {
-        mapOpen = false;
-        selectPerson(id);
-      }}
-    />
-  {/if}
 </div>
 
 <style>
@@ -251,22 +229,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 1rem;
-  }
-  .map-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.6rem;
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: inherit;
-    font-size: inherit;
-    cursor: pointer;
-  }
-  .map-btn:hover {
-    background: var(--surface);
   }
   .repeats-toggle {
     display: inline-flex;
@@ -309,6 +271,12 @@
     display: flex;
     flex: 1;
     min-height: 0;
+  }
+  .loading {
+    flex: 1;
+    margin: 0;
+    padding: 1rem;
+    color: var(--ink-dim);
   }
   .main :global(.tree-view) {
     flex: 1;
