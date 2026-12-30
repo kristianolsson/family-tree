@@ -207,7 +207,10 @@ someone else is centered. Both charts share one depth, 3-10 generations or
   from the birth year (estimated from children and parents if missing), `x`
   by packing the father's and mother's branches as close as each 12-unit row
   allows. A person reached by several lines is placed by the nearest one;
-  the others get a dashed line. `placeLabels()` decides which names and
+  the others get a dashed line. Two different things are shown about
+  sharing: "Shared by grandparents' lines" (`lines`) depends on who is
+  centered, while the gold ring (`places` > 1) is anyone reached in more
+  than one way, including within a single grandparent's line. `placeLabels()` decides which names and
   badges fit at a zoom level; people where lines merge go before nearer
   generations, and everyone on a selected line is named if at all possible.
 - `src/lib/data/chartColors.js` — the palettes, checked for color-vision

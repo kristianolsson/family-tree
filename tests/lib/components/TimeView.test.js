@@ -42,6 +42,23 @@ describe('TimeView', () => {
     expect(container.querySelector('[data-person="MF"]').parentElement).toHaveClass('dimmed');
     expect(container.querySelector('[data-person="DM"]').parentElement).not.toHaveClass('dimmed');
   });
+  it('counts ancestors shared by grandparent lines, without the parents', () => {
+    setup();
+    expect(screen.getByRole('button', { name: /^Shared by grandparents' lines\s*3$/ })).toBeInTheDocument();
+  });
+  it('rings everyone reached in more than one way and counts them', () => {
+    const { container } = setup();
+    const ringed = [...container.querySelectorAll('.person:has(.ring)')].map((g) => g.dataset.person);
+    expect(ringed.sort()).toEqual(['GF', 'GM', 'TOP']);
+    expect(screen.getByText('Reached in more than one way: 3')).toBeInTheDocument();
+  });
+  it('rings repeats inside a single grandparent line too', () => {
+    // A and B are half-siblings: T is reached twice, both times through G.
+    const spec = { R: ['F', 2000, null, 'P'], P: ['M', 1970, null, 'G'], G: ['M', 1940, null, 'A', 'B'], A: ['M', 1910, null, 'T'], B: ['F', 1912, null, 'T'], T: ['M', 1880] };
+    const { container } = setup({ model: modelFrom(spec), centerId: 'R' });
+    expect(container.querySelector('[data-person="T"] .ring')).not.toBeNull();
+    expect(screen.queryByText(/Shared by grandparents' lines/)).not.toBeInTheDocument();
+  });
   it('leaves out the axis when nobody has a birth year', () => {
     const { container } = setup({ model: modelFrom({ A: ['M', null, null, 'B'], B: ['M'] }), centerId: 'A' });
     expect(container.querySelector('.axis')).toBeNull();

@@ -141,6 +141,10 @@
   .mark.repeat {
     border: 2px solid var(--repeat, #8a5a00);
   }
+  .mark.ring {
+    border: 2px solid #8a5a00;
+    border-radius: 50%;
+  }
   .mark.gap {
     border: 1px dashed var(--ink-dim);
   }

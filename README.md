@@ -22,8 +22,9 @@ repo's GitHub Pages deployment (Settings → Pages).
   branch goes on for up to N more generations, and clicking it moves there.
   An ancestor who fills several places (cousins marrying) gets a gold edge.
 - **Time view** — every ancestor once, placed by birth year and colored by
-  grandparent line. Click someone to light up each line from them down to
-  the centered person.
+  grandparent line. A gold ring marks someone reached in more than one
+  way. Click someone to light up each line from them down to the centered
+  person.
 - Fan and Time show 3–10 generations or all of them ("Up"), and a click there opens the
   person's details with a "Center here" button. The view is part of the
   link (`?view=fan`, `?view=time`, `?view=map`).

@@ -20,7 +20,9 @@
   let { model, centerId, depth, selectedId = null, onSelectPerson, onCenterPerson } = $props();
 
   const LINE_NAMES = ["Father's father", "Father's mother", "Mother's father", "Mother's mother"];
-  const SEVERAL = 'several';
+  const SHARED = 'shared';
+  // The centered person and their parents, who sit below the grandparent lines.
+  const ROOT = 'root';
   const MAX_NAME = 22;
   const MAX_STRETCH = 6;
   const AXIS_WIDTH = 40;
@@ -46,7 +48,7 @@
   let center = $derived(model.peopleById.get(centerId));
   let nodes = $derived(
     timeline.nodes.map((n) => {
-      const group = n.lines.size === 1 ? [...n.lines][0] : SEVERAL;
+      const group = n.gen < 2 ? ROOT : n.lines.size === 1 ? [...n.lines][0] : SHARED;
       const person = model.peopleById.get(n.id);
       return { ...n, y: n.y * stretch, group, color: colorOf(group), person, name: fitName(person, MAX_NAME) };
     })
@@ -58,7 +60,7 @@
   let activeGroup = $derived(highlighted ?? pinned);
 
   function colorOf(group) {
-    return group === SEVERAL ? SEVERAL_COLOR : LINE_COLORS[group];
+    return LINE_COLORS[group] ?? SEVERAL_COLOR;
   }
 
   let legend = $derived.by(() => {
@@ -67,17 +69,19 @@
       const parents = p ? parentsOf(model, p) : {};
       return [parents.father, parents.mother];
     });
-    return [0, 1, 2, 3, SEVERAL]
+    return [0, 1, 2, 3, SHARED]
       .map((key) => ({
         key,
         color: colorOf(key),
-        label: key === SEVERAL ? 'On several lines' : `${LINE_NAMES[key]}: ${nameOf(grandparents[key])}`,
-        count: nodes.filter((n) => n.group === key && n.id !== centerId).length
+        label: key === SHARED ? "Shared by grandparents' lines" : `${LINE_NAMES[key]}: ${nameOf(grandparents[key])}`,
+        count: nodes.filter((n) => n.group === key).length
       }))
       .filter((item) => item.count > 0);
   });
+  let repeats = $derived(nodes.filter((n) => n.places > 1).length);
   let notes = $derived(
     [
+      repeats && { mark: 'ring', text: `Reached in more than one way: ${repeats}` },
       timeline.hasYears && nodes.some((n) => n.estimated) && { mark: 'hollow', text: 'Birth year estimated' },
       nodes.some((n) => n.more) && { mark: 'more', sample: '+N', text: 'More generations' }
     ].filter(Boolean)
@@ -149,7 +153,7 @@
         lifeYears(n.person),
         n.person.birth?.place,
         n.estimated && (timeline.hasYears ? `Birth year not recorded, placed near ${n.year}` : 'Birth year not recorded'),
-        n.places > 1 && `Reached by ${n.places} lines`,
+        n.places > 1 && `Reached in ${n.places} ways`,
         n.more > 0 && `Up to ${plural(n.more, 'more generation')} further back`
       ]
     };
@@ -225,6 +229,9 @@
                 onblur={clearHover}
               >
                 <circle class="hit" r="11" />
+                {#if n.places > 1}
+                  <circle class="ring" r={r * 1.45} stroke-width={r * 0.27} />
+                {/if}
                 <circle
                   class="dot"
                   class:hollow={n.estimated}
@@ -324,6 +331,10 @@
   }
   .hit {
     fill: transparent;
+  }
+  .ring {
+    fill: none;
+    stroke: #8a5a00;
   }
   .dot {
     stroke-width: 1.5;

@@ -53,6 +53,8 @@ by birth year). Built in that order on shared parts. No new dependencies.
 - Hollow dot: no recorded birth year, placed from children and parents (30 years a
   generation). If nobody has a year there is no axis, only generation order.
 - Color by the four grandparent lines; an ancestor on more than one line is neutral.
+- Gold ring: reached in more than one way, also within one grandparent's line; the legend
+  gives the count.
 - "+N" above a dot: that line continues N more generations. Clicking it re-centers there.
 - Names appear where there is room, nearest generations first, more as you zoom in.
 - Selecting a person lights up every line from them down to the centered person.
