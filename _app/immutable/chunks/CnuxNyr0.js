@@ -1,0 +1,1 @@
+var e=`P0006`;export{e as t};
