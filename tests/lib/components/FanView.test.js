@@ -55,6 +55,32 @@ describe('FanView', () => {
     await fireEvent.click(screen.getByRole('button', { name: /mother's side/i }));
     expect(screen.getByRole('button', { name: /^Mother's side\s*5$/ })).toBeInTheDocument();
   });
+  it('deselects on empty space or Esc, but not on a person or after a drag', async () => {
+    const onDeselect = vi.fn();
+    const { container } = setup({ onDeselect });
+    const svg = container.querySelector('.chart-canvas svg');
+    await fireEvent.click(screen.getByRole('button', { name: /^DAD Test/ }));
+    expect(onDeselect).not.toHaveBeenCalled();
+    await fireEvent.click(svg);
+    expect(onDeselect).toHaveBeenCalledTimes(1);
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onDeselect).toHaveBeenCalledTimes(2);
+    const at = (type, clientX) => fireEvent(svg, new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY: 0 }));
+    await at('pointerdown', 0);
+    await at('pointermove', 40);
+    await at('pointerup', 40);
+    await fireEvent.click(svg);
+    expect(onDeselect).toHaveBeenCalledTimes(2);
+  });
+  it('leaves Esc to an open dialog', async () => {
+    const onDeselect = vi.fn();
+    setup({ onDeselect });
+    const dialog = document.body.appendChild(document.createElement('div'));
+    dialog.setAttribute('role', 'dialog');
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    dialog.remove();
+    expect(onDeselect).not.toHaveBeenCalled();
+  });
   it('says so when there are no known ancestors', () => {
     setup({ centerId: 'TOP' });
     expect(screen.getByText(/no known ancestors for TOP Test/i)).toBeInTheDocument();

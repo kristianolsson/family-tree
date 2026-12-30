@@ -47,6 +47,16 @@
     return `${base}/person/${id}${viewQuery(forView)}`;
   }
 
+  function deselect() {
+    selection = null;
+  }
+
+  // In the charts, clicking the selected person again deselects them.
+  function toggleSelected(id) {
+    if (id === selectedId) deselect();
+    else showDetails(id);
+  }
+
   function showDetails(id) {
     selection = { centerId: data.personId, id };
     panelOpen = true;
@@ -75,7 +85,7 @@
         href={personHref(userConfig.DEFAULT_PERSON_ID, view)}
         class="app-icon"
         aria-label="Go to family tree home"
-        onclick={() => (selection = null)}
+        onclick={deselect}
       >
         <svg
           viewBox="0 0 24 24"
@@ -132,8 +142,9 @@
         depth={chartDepth}
         {selectedId}
         areas={userConfig.BIRTH_AREAS}
-        onSelectPerson={showDetails}
+        onSelectPerson={toggleSelected}
         onCenterPerson={selectPerson}
+        onDeselect={deselect}
       />
     {:else if view === 'time'}
       <TimeView
@@ -141,8 +152,9 @@
         centerId={data.personId}
         depth={chartDepth}
         {selectedId}
-        onSelectPerson={showDetails}
+        onSelectPerson={toggleSelected}
         onCenterPerson={selectPerson}
+        onDeselect={deselect}
       />
     {:else if view === 'map'}
       <!-- Loaded on demand, so the map library stays out of the initial bundle. -->

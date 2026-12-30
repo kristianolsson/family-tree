@@ -26,7 +26,8 @@ repo's GitHub Pages deployment (Settings → Pages).
   way. Click someone to light up each line from them down to the centered
   person.
 - Fan and Time show 3–10 generations or all of them ("Up"), and a click there opens the
-  person's details with a "Center here" button. The view is part of the
+  person's details with a "Center here" button. Click them again, click
+  empty space or press Esc to deselect. The view is part of the
   link (`?view=fan`, `?view=time`, `?view=map`).
 - **Search** across every name variant a person has, with birth years to
   tell same-named people apart.

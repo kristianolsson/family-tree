@@ -9,7 +9,7 @@
   import { primaryName } from '$lib/data/formatDate.js';
   import { fitName, lifeYears } from '$lib/data/personLabel.js';
 
-  let { model, centerId, depth, selectedId = null, areas, onSelectPerson, onCenterPerson } = $props();
+  let { model, centerId, depth, selectedId = null, areas, onSelectPerson, onCenterPerson, onDeselect } = $props();
 
   const TAB_HALF_WIDTH = 26;
   const TAB_GAP = 6;
@@ -181,7 +181,7 @@
   {:else}
     <ChartHeader ancestry={fan.ancestry} {colorBy} colorOptions={COLOR_OPTIONS} onColorBy={(id) => ((colorBy = id), (pinned = null))} />
     <div class="chart-body">
-      <ChartCanvas {bounds} fitKey={`${centerId}-${depth}`} label={`Ancestor fan of ${primaryName(center)}`}>
+      <ChartCanvas {bounds} {onDeselect} fitKey={`${centerId}-${depth}`} label={`Ancestor fan of ${primaryName(center)}`}>
         {#snippet children(view)}
           {#each fan.rings as ring (ring.gen)}
             <path class="ring" d={slicePath(-FAN_SWEEP / 2, FAN_SWEEP / 2, ring.r0, ring.r1)} />

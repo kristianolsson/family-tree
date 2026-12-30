@@ -17,7 +17,7 @@
     yearTicks
   } from '$lib/data/timeLayout.js';
 
-  let { model, centerId, depth, selectedId = null, onSelectPerson, onCenterPerson } = $props();
+  let { model, centerId, depth, selectedId = null, onSelectPerson, onCenterPerson, onDeselect } = $props();
 
   const LINE_NAMES = ["Father's father", "Father's mother", "Mother's father", "Mother's mother"];
   const SHARED = 'shared';
@@ -194,7 +194,7 @@
       onPin={(key) => (pinned = key)}
     />
     <div class="chart-body" bind:clientWidth={bodyWidth} bind:clientHeight={bodyHeight}>
-      <ChartCanvas {bounds} {insets} fitKey={`${centerId}-${depth}`} label={`Ancestors of ${primaryName(center)} by birth year`}>
+      <ChartCanvas {bounds} {onDeselect} {insets} fitKey={`${centerId}-${depth}`} label={`Ancestors of ${primaryName(center)} by birth year`}>
         {#snippet children(view)}
           {@const r = dotRadius(view.k)}
           {trackScale(view.k)}

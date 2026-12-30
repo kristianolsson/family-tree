@@ -4,8 +4,9 @@
   // A pannable, zoomable SVG. `bounds` ({ x, y, width, height }) is what "fit"
   // shows; a new `fitKey` re-fits. `children` draws in chart coordinates,
   // `overlay` in screen pixels; both get the current { x, y, k, width, height }.
+  // `onDeselect` is called for a click on empty space or Esc.
   // `insets` ({ left, right } in pixels) keeps room at the sides when fitting.
-  let { bounds, fitKey, label, insets = { left: 0, right: 0 }, children, overlay } = $props();
+  let { bounds, fitKey, label, insets = { left: 0, right: 0 }, onDeselect, children, overlay } = $props();
 
   const DRAG_THRESHOLD_PX = 4;
   const MAX_SCALE = 16;
@@ -108,7 +109,19 @@
     e.stopPropagation();
     dragged = false;
   }
+
+  function onclick(e) {
+    if (!e.target.closest('[role="button"]')) onDeselect?.();
+  }
+
+  // Seen on the way down, while a dialog that Esc is about to close is still there.
+  function onkeydowncapture(e) {
+    if (e.key !== 'Escape' || e.target.closest?.('input, select') || document.querySelector('[role="dialog"]')) return;
+    onDeselect?.();
+  }
 </script>
+
+<svelte:window {onkeydowncapture} />
 
 <div class="chart-canvas" bind:clientWidth={width} bind:clientHeight={height}>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
@@ -126,6 +139,7 @@
     onlostpointercapture={onpointerup}
     onpointerleave={onpointerup}
     {onclickcapture}
+    {onclick}
   >
     <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
       {@render children({ ...view, width, height })}

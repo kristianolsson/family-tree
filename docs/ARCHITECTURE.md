@@ -178,7 +178,8 @@ A click in a chart *selects* instead of navigating: the person page keeps
 `selection` (`{ centerId, id }`), shows that person in `PersonPanel`, and
 passes `onCenter`, which adds the "Center here" button. Storing the
 `centerId` it was made under means a selection lapses by itself as soon as
-someone else is centered. Both charts share one depth, 3-10 generations or
+someone else is centered. In Fan and Time, clicking the person again,
+clicking empty space or pressing Esc deselects. Both charts share one depth, 3-10 generations or
 `'all'` (`CHART_DEPTH_OPTIONS`).
 
 - `src/lib/data/ancestry.js` — `parentsOf()` sorts parents into a father and
