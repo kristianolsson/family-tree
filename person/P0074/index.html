@@ -4,42 +4,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai" />
-    <link rel="icon" href="/family-tree/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link href="/family-tree/_app/immutable/entry/start.BJCv6nat.js" rel="modulepreload">
-		<link href="/family-tree/_app/immutable/chunks/BORrGfu4.js" rel="modulepreload">
-		<link href="/family-tree/_app/immutable/chunks/D25l3EVa.js" rel="modulepreload">
-		<link href="/family-tree/_app/immutable/entry/app.D81fZ4_X.js" rel="modulepreload">
-		<link href="/family-tree/_app/immutable/chunks/HclGiUj8.js" rel="modulepreload">
-		<link href="/family-tree/_app/immutable/chunks/xihTtKlq.js" rel="modulepreload">
-		<link href="/family-tree/_app/immutable/nodes/0.C-M_t5CZ.js" rel="modulepreload">
-		
-		<link href="/family-tree/_app/immutable/assets/0.DckYyXQH.css" rel="stylesheet">
+    <title>Family Tree</title>
   </head>
-  <body data-sveltekit-preload-data="hover">
-    <div style="display: contents">
-			<script>
-				{
-					__sveltekit_1vt59zs = {
-						base: "/family-tree",
-						assets: "/family-tree"
-					};
-
-					const element = document.currentScript.parentElement;
-
-					Promise.all([
-						import("/family-tree/_app/immutable/entry/start.BJCv6nat.js"),
-						import("/family-tree/_app/immutable/entry/app.D81fZ4_X.js")
-					]).then(([kit, app]) => {
-						kit.start(app, element);
-					});
-				}
-			</script>
-		</div>
+  <body>
+    <script>
+      fetch("/family-tree/index.html", { cache: 'no-cache' })
+        .then((response) => {
+          if (!response.ok) throw new Error(response.status);
+          return response.text();
+        })
+        .then((html) => {
+          document.open();
+          document.write(html);
+          document.close();
+        })
+        .catch(() => {
+          document.body.textContent = 'The page could not be loaded. Check your connection and reload.';
+        });
+    </script>
   </body>
 </html>
